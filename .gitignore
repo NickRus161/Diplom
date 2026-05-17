@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+run/
+storage/uploads/*
+storage/converted/*
+storage/mediahub.db
+!storage/uploads/.gitkeep
+!storage/converted/.gitkeep
+.pytest_cache/

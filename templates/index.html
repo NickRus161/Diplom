@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+</head>
+<body>
+    <div class="backdrop"></div>
+    <header class="hero shell reveal">
+        <div class="hero__content">
+            <p class="eyebrow">Дипломный проект • Фролов Николай • ИС-311</p>
+            <h1>{{ app_name }}</h1>
+            <p class="hero__lead">
+                {{ app_tagline }} с аккуратным визуальным интерфейсом, фоновыми задачами,
+                хранением истории операций и поддержкой популярных форматов изображений, аудио и видео.
+            </p>
+            <div class="hero__actions">
+                <a href="#converter" class="button button--primary">Начать конвертацию</a>
+                <a href="/docs" class="button button--ghost" target="_blank" rel="noreferrer">Открыть API</a>
+            </div>
+        </div>
+        <aside class="hero__panel">
+            <div class="hero__card accent-card">
+                <span class="hero__metric" id="successRate">0%</span>
+                <span class="hero__label">успешных задач</span>
+            </div>
+            <div class="hero__card">
+                <span class="hero__metric" id="totalJobs">0</span>
+                <span class="hero__label">всего конвертаций</span>
+            </div>
+            <div class="hero__card">
+                <span class="hero__metric" id="activeJobs">0</span>
+                <span class="hero__label">в работе прямо сейчас</span>
+            </div>
+        </aside>
+    </header>
+
+    <main class="shell page">
+        <section class="grid grid--intro reveal">
+            <article class="panel">
+                <div class="section-heading">
+                    <p class="section-kicker">О сервисе</p>
+                    <h2>Практичный инструмент для учебного и прикладного использования</h2>
+                </div>
+                <p class="muted">
+                    Сервис позволяет быстро преобразовать файл в нужный формат, отслеживать статус обработки
+                    и скачивать готовый результат без перезагрузки страницы.
+                </p>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <span>01</span>
+                        <p>Конвертация изображений, аудио и видео в популярных форматах.</p>
+                    </div>
+                    <div class="feature-item">
+                        <span>02</span>
+                        <p>Фоновая обработка задач с прозрачным отображением текущего статуса.</p>
+                    </div>
+                    <div class="feature-item">
+                        <span>03</span>
+                        <p>Хранение истории операций и сводная аналитика по выполненным заданиям.</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel panel--dark">
+                <div class="section-heading">
+                    <p class="section-kicker">Поддерживаемые форматы</p>
+                    <h2>Форматная библиотека сервиса</h2>
+                </div>
+                <div class="format-groups">
+                    {% for category, formats in format_library.items() %}
+                    <section class="format-group">
+                        <div class="format-group__title">
+                            <span class="pill pill--{{ category }}">{{ category }}</span>
+                        </div>
+                        <div class="chips">
+                            {% for key, meta in formats.items() %}
+                            <span class="chip" title="{{ meta.description }}">{{ meta.label }}</span>
+                            {% endfor %}
+                        </div>
+                    </section>
+                    {% endfor %}
+                </div>
+            </article>
+        </section>
+
+        <section id="converter" class="grid grid--converter reveal">
+            <article class="panel panel--large">
+                <div class="section-heading">
+                    <p class="section-kicker">Конвертация</p>
+                    <h2>Загрузите файл и выберите формат назначения</h2>
+                </div>
+
+                <form id="uploadForm" class="upload-form">
+                    <label class="dropzone" id="dropzone">
+                        <input type="file" id="fileInput" name="file" hidden required>
+                        <span class="dropzone__icon">↕</span>
+                        <span class="dropzone__title">Перетащите медиафайл сюда</span>
+                        <span class="dropzone__subtitle">или нажмите кнопку ниже, чтобы выбрать файл на устройстве</span>
+                        <span class="dropzone__button">Выбрать файл из проводника</span>
+                    </label>
+
+                    <div class="upload-meta">
+                        <div>
+                            <p class="meta-label">Исходный файл</p>
+                            <p id="fileName" class="meta-value">ещё не выбран</p>
+                        </div>
+                        <div>
+                            <p class="meta-label">Тип контента</p>
+                            <p id="fileCategory" class="meta-value">будет определён автоматически</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="field">
+                            <span>Формат назначения</span>
+                            <select id="targetFormat" name="target_format" disabled required>
+                                <option value="">Сначала выберите файл</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="button button--primary button--wide" id="submitButton">
+                            Запустить конвертацию
+                        </button>
+                    </div>
+                </form>
+
+                <div id="flash" class="flash" hidden></div>
+            </article>
+
+            <aside class="panel">
+                <div class="section-heading">
+                    <p class="section-kicker">Пайплайн</p>
+                    <h2>Как проходит обработка</h2>
+                </div>
+                <div class="timeline">
+                    <div class="timeline__item">
+                        <strong>Загрузка</strong>
+                        <p>Файл сохраняется на сервере и регистрируется в базе данных.</p>
+                    </div>
+                    <div class="timeline__item">
+                        <strong>Обработка</strong>
+                        <p>Конвертация выполняется в фоновом режиме без блокировки интерфейса.</p>
+                    </div>
+                    <div class="timeline__item">
+                        <strong>Результат</strong>
+                        <p>Готовый файл сохраняется в хранилище и становится доступным для скачивания.</p>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section class="reveal">
+            <div class="section-heading">
+                <p class="section-kicker">История задач</p>
+                <h2>Последние операции конвертации</h2>
+            </div>
+            <div id="jobsGrid" class="jobs-grid"></div>
+            <p id="emptyState" class="empty-state">Пока задач нет. Загрузите первый файл, чтобы увидеть историю обработки.</p>
+        </section>
+    </main>
+
+    <script>
+        window.MEDIAFORGE_BOOTSTRAP = {
+            formats: {{ format_library | tojson }}
+        };
+    </script>
+    <script src="{{ url_for('static', path='js/app.js') }}" defer></script>
+</body>
+</html>
